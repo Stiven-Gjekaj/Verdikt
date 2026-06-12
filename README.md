@@ -1,21 +1,14 @@
-<p align="center">
-  <img src="assets/logo.svg" alt="Verdikt logo" width="220">
-</p>
+<div align="center">
+  
+### *Know before you load.*
+  
+**Verdikt** is a game-agnostic mod conflict analysis engine. It ingests mod archives, builds a file manifest per mod, constructs a conflict graph, scores conflict severity, and reports the results - all derived purely from file structure. No game-specific rules or databases are required. He is the one and only resident MD - Modding Doctor.
 
-<h1 align="center">Verdikt</h1>
-
-<p align="center"><em>Know before you load.</em></p>
-
-<p align="center">
-  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-1.93%2B-orange?logo=rust" alt="Rust 1.93+"></a>
-  <img src="https://img.shields.io/badge/edition-2024-blue" alt="Edition 2024">
-  <img src="https://img.shields.io/badge/tests-24%20passing-brightgreen" alt="Tests">
-  <img src="https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey" alt="Platforms">
-</p>
-
----
-
-Verdikt is a game-agnostic mod conflict analysis engine. It ingests mod archives, builds a file manifest per mod, constructs a conflict graph, scores conflict severity, and reports the results — all derived purely from file structure. No game-specific rules or databases are required.
+<img src="https://img.shields.io/badge/rust-1.93%2B-orange?logo=rust" alt="Rust 1.93+" />
+<img src="https://img.shields.io/badge/edition-2024-blue" alt="Edition 2024" />
+<img src="https://img.shields.io/badge/tests-24%20passing-brightgreen" alt="Tests" />
+<img src="https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey" alt="Platforms" />
+</div>
 
 ## Contents
 
