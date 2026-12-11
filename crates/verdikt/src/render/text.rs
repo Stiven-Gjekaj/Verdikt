@@ -185,13 +185,17 @@ fn section_conflicts(o: &mut String, report: &Report, paint: Paint) {
 
     if report.pairs.len() > 1 {
         let _ = writeln!(o, "\n{}", paint.bold("Pairs"));
-        for p in &report.pairs {
+        let names: Vec<String> = report
+            .pairs
+            .iter()
+            .map(|p| format!("{} <-> {}", p.mod_a, p.mod_b))
+            .collect();
+        let width = names.iter().map(|n| n.len()).max().unwrap_or(0);
+        for (p, name) in report.pairs.iter().zip(&names) {
             let noun = if p.count == 1 { "file" } else { "files" };
             let _ = writeln!(
                 o,
-                "  {} <-> {}  {} {noun}, highest {}",
-                p.mod_a,
-                p.mod_b,
+                "  {name:<width$}  {:>4} {noun:<5}  highest {}",
                 p.count,
                 paint.severity(p.max_severity).trim_end()
             );
