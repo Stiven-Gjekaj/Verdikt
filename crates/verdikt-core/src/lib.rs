@@ -13,6 +13,7 @@ pub mod manifest;
 pub mod patch;
 pub mod path;
 pub mod plugin;
+pub mod registry;
 pub mod severity;
 
 pub use error::{Error, Result};

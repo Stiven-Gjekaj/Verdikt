@@ -22,6 +22,7 @@ sevenz-rust2 = { version = "0.20.2", default-features = false, features = ["bzip
 sha2 = "0.11.3"
 similar = "3.2.1"
 thiserror = "2.0.21"
+toml = "1.2.3"
 zip = { version = "9.7.3", default-features = false, features = ["deflate", "deflate64", "bzip2", "lzma"] }
 
 [dev-dependencies]
