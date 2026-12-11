@@ -166,7 +166,9 @@ pub(crate) mod tests {
     ///
     /// `files` holds (folder, file name, content, compressed).
     pub(crate) fn build(version: u32, embed: bool, files: &[(&str, &str, &[u8], bool)]) -> Vec<u8> {
-        let mut folders: Vec<(&str, Vec<(&str, &[u8], bool)>)> = Vec::new();
+        /// A folder name with its files: name, content, compressed.
+        type Folder<'a> = (&'a str, Vec<(&'a str, &'a [u8], bool)>);
+        let mut folders: Vec<Folder> = Vec::new();
         for (folder, file, data, compressed) in files {
             match folders.iter_mut().find(|(f, _)| f == folder) {
                 Some((_, list)) => list.push((file, data, *compressed)),
