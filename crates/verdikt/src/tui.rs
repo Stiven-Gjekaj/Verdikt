@@ -15,16 +15,11 @@ use verdikt_core::{RunOptions, Severity, run};
 /// Read the mods, then open the UI. Return the exit code of `check`.
 pub fn tui(args: TuiArgs) -> Result<i32, Box<dyn std::error::Error>> {
     let sources = input::sources(&args.input.paths)?;
-    let profile = input::profile(&args.input)?;
     let options = RunOptions {
-        profile,
-        extra_ignore: args.input.ignore.clone(),
-        default_ignores: !args.input.no_default_ignores,
-        min_severity: Severity::Low,
         deep: true,
         suggest_order: true,
-        merge_ini: false,
         registry: Some(crate::registry::load().0),
+        ..input::run_options(&args.input)?
     };
     eprintln!("Reading {} mods...", sources.len());
     let report = run(&sources, &options)?.report;

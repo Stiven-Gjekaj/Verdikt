@@ -29,16 +29,13 @@ fn write_patches(
 /// Run the check. Return the exit code: 0 for no conflicts, 1 for conflicts.
 pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
     let sources = input::sources(&args.input.paths)?;
-    let profile = input::profile(&args.input)?;
     let options = RunOptions {
-        profile: profile.clone(),
-        extra_ignore: args.input.ignore.clone(),
-        default_ignores: !args.input.no_default_ignores,
         min_severity: args.severity.into(),
         deep: args.deep,
         suggest_order: args.suggest_order,
         merge_ini: args.patch.is_some(),
         registry: (!args.no_registry).then(|| crate::registry::load().0),
+        ..input::run_options(&args.input)?
     };
     let output = run(&sources, &options)?;
     let mut report = output.report;
@@ -48,7 +45,7 @@ pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
 
     let text = match args.format {
         FormatArg::Text => {
-            crate::render::text::render(&report, Paint::new(args.color), &profile.name)
+            crate::render::text::render(&report, Paint::new(args.color), &options.profile.name)
         }
         FormatArg::Json => crate::render::json::render(&report),
         FormatArg::Dot => crate::render::dot::render(&report),

@@ -3,7 +3,7 @@
 use crate::cli::InputArgs;
 use std::path::{Path, PathBuf};
 use verdikt_core::ingest::detect;
-use verdikt_core::{ModSource, Profile};
+use verdikt_core::{ModSource, Profile, RunOptions};
 
 /// An error in the input that the user must fix.
 #[derive(Debug)]
@@ -74,6 +74,17 @@ fn is_archive(path: &Path) -> bool {
         return false;
     }
     detect(&magic).is_some()
+}
+
+/// The run options that come from the input flags: the profile and the
+/// ignore rules. The other options keep their default values.
+pub fn run_options(args: &InputArgs) -> Result<RunOptions, Box<dyn std::error::Error>> {
+    Ok(RunOptions {
+        profile: profile(args)?,
+        extra_ignore: args.ignore.clone(),
+        default_ignores: !args.no_default_ignores,
+        ..RunOptions::default()
+    })
 }
 
 /// The game profile from `--profile` or `--game`.
