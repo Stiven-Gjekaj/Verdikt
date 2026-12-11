@@ -21,6 +21,10 @@ pub enum Command {
     /// name order.
     Check(CheckArgs),
 
+    /// Browse the conflicts in a terminal UI.
+    #[cfg(feature = "tui")]
+    Tui(TuiArgs),
+
     /// Work with the registry of known conflicts.
     #[command(subcommand)]
     Registry(RegistryCommand),
@@ -159,6 +163,13 @@ pub enum FormatArg {
     Dot,
     /// The conflict graph for Mermaid.
     Mermaid,
+}
+
+/// The arguments of the `tui` command.
+#[derive(Debug, Args)]
+pub struct TuiArgs {
+    #[command(flatten)]
+    pub input: InputArgs,
 }
 
 /// When to use color.

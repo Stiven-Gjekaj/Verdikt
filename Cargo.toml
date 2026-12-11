@@ -15,6 +15,3 @@ rust-version = "1.88"
 lto = "thin"
 codegen-units = 1
 strip = true
-
-[profile.release.package.verdikt-web]
-opt-level = "s"

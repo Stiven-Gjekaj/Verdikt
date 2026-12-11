@@ -6,6 +6,8 @@ mod color;
 mod input;
 mod registry;
 mod render;
+#[cfg(feature = "tui")]
+mod tui;
 
 use clap::Parser;
 use std::process::ExitCode;
@@ -15,6 +17,8 @@ fn main() -> ExitCode {
     let result = match cli.command {
         cli::Command::Check(args) => check::check(args),
         cli::Command::Registry(command) => registry::run(command),
+        #[cfg(feature = "tui")]
+        cli::Command::Tui(args) => tui::tui(args),
     };
     match result {
         Ok(code) => ExitCode::from(code as u8),
