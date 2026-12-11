@@ -185,6 +185,19 @@ fn registry_build_fingerprint_and_match() {
         .assert()
         .success();
 
+    // Other line ends do not make the file out of date.
+    let crlf = std::fs::read_to_string(&built)
+        .unwrap()
+        .replace('\n', "\r\n");
+    std::fs::write(&built, crlf).unwrap();
+    verdikt()
+        .args(["registry", "build", "--check", "--entries"])
+        .arg(&entries)
+        .arg("--output")
+        .arg(&built)
+        .assert()
+        .success();
+
     // A downloaded copy in the cache folder replaces the built-in copy.
     let cache = dir.path().join("cache");
     std::fs::create_dir(&cache).unwrap();

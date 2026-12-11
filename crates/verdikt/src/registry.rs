@@ -122,8 +122,12 @@ fn build(entries: &Path, output: &Path, check: bool) -> Result<i32, Box<dyn std:
     let registry = Registry::from_entries(&files)?;
     let text = registry.to_json();
     if check {
-        let current = std::fs::read_to_string(output).unwrap_or_default();
-        if current != text {
+        // Compare the content, not the bytes. Git on Windows can check the
+        // file out with other line ends, and the content is still the same.
+        let current = std::fs::read_to_string(output)
+            .ok()
+            .and_then(|t| Registry::from_json(&t).ok());
+        if current.as_ref() != Some(&registry) {
             eprintln!(
                 "error: {} is not up to date; run `verdikt registry build`",
                 output.display()
