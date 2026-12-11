@@ -1,0 +1,68 @@
+name: pages
+
+# Builds the web page and puts it on GitHub Pages. The page runs the engine
+# in the browser, so the site is static files only.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/verdikt-core/**"
+      - "crates/verdikt-web/**"
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build the page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Build the engine for the browser
+        run: wasm-pack build crates/verdikt-web --target web --release --out-dir ../../web/pkg --no-typescript
+
+      - name: Remove the files that the page does not use
+        run: rm -f web/pkg/.gitignore web/pkg/package.json
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+  deploy:
+    name: deploy the page
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
