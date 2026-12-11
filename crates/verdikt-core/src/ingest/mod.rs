@@ -1,12 +1,164 @@
 //! The readers for each mod format.
 
-use crate::error::Result;
-use crate::manifest::Format;
-use std::io::Read;
+use crate::error::{Error, Result};
+use crate::manifest::{BuildOptions, Format, ManifestBuilder, ModManifest};
+use std::collections::{BTreeSet, HashMap};
+use std::io::{Cursor, Read, Seek};
+use std::path::{Path, PathBuf};
 
 pub(crate) mod ba2;
 pub(crate) mod bsa;
 mod bytes;
+mod folder;
+mod sevenz;
+pub(crate) mod zip;
+
+/// Where the engine reads a mod from.
+#[derive(Debug, Clone)]
+pub enum ModSource {
+    /// An archive or a folder on disk.
+    Path(PathBuf),
+    /// An archive in memory, for example a file that a user dropped on the
+    /// web page.
+    Bytes { name: String, data: Vec<u8> },
+    /// A folder in memory: a list of relative paths and their content.
+    Files {
+        name: String,
+        files: Vec<(String, Vec<u8>)>,
+    },
+}
+
+impl ModSource {
+    /// The name of the mod: the file name without the extension, or the
+    /// folder name.
+    pub fn mod_name(&self) -> String {
+        match self {
+            ModSource::Path(path) => {
+                let part = if path.is_dir() {
+                    path.file_name()
+                } else {
+                    path.file_stem()
+                };
+                part.map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| path.to_string_lossy().into_owned())
+            }
+            ModSource::Bytes { name, .. } => match name.rsplit_once('.') {
+                Some((stem, _)) if !stem.is_empty() => stem.to_string(),
+                _ => name.clone(),
+            },
+            ModSource::Files { name, .. } => name.clone(),
+        }
+    }
+
+    /// The source for people, for example the path on disk.
+    pub fn label(&self) -> String {
+        match self {
+            ModSource::Path(path) => path.display().to_string(),
+            ModSource::Bytes { name, .. } | ModSource::Files { name, .. } => name.clone(),
+        }
+    }
+
+    /// The format of the source.
+    pub fn format(&self) -> Result<Format> {
+        match self {
+            ModSource::Path(path) if path.is_dir() => Ok(Format::Folder),
+            ModSource::Path(path) => {
+                let mut file = std::fs::File::open(path).map_err(|e| Error::Io {
+                    path: path.clone(),
+                    source: e,
+                })?;
+                let mut magic = Vec::new();
+                (&mut file)
+                    .take(8)
+                    .read_to_end(&mut magic)
+                    .map_err(|e| Error::Io {
+                        path: path.clone(),
+                        source: e,
+                    })?;
+                detect(&magic).ok_or_else(|| Error::UnknownFormat(self.label()))
+            }
+            ModSource::Bytes { data, .. } => {
+                detect(data).ok_or_else(|| Error::UnknownFormat(self.label()))
+            }
+            ModSource::Files { .. } => Ok(Format::Folder),
+        }
+    }
+}
+
+/// Read a mod and build its manifest.
+pub fn ingest(source: &ModSource, options: &BuildOptions) -> Result<ModManifest> {
+    let format = source.format()?;
+    let mut builder = ManifestBuilder::new(options);
+    walk(source, format, &mut builder)?;
+    Ok(builder.finish(source.mod_name(), source.label(), format))
+}
+
+/// Read the full content of some loose files of a mod in one pass.
+///
+/// The result holds only the paths that the mod has.
+pub fn read_files(
+    source: &ModSource,
+    options: &BuildOptions,
+    paths: &BTreeSet<String>,
+) -> Result<HashMap<String, Vec<u8>>> {
+    if paths.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let format = source.format()?;
+    let quiet = BuildOptions {
+        expand_nested: false,
+        read_plugins: false,
+        ..options.clone()
+    };
+    let mut builder = ManifestBuilder::new(&quiet);
+    builder.want(paths.iter().cloned());
+    walk(source, format, &mut builder)?;
+    Ok(builder.take_captured())
+}
+
+fn walk(source: &ModSource, format: Format, sink: &mut dyn EntrySink) -> Result<()> {
+    let name = source.label();
+    match source {
+        ModSource::Path(path) => match format {
+            Format::Folder => folder::walk(path, sink),
+            _ => {
+                let file = open(path)?;
+                walk_archive(&name, format, std::io::BufReader::new(file), sink)
+            }
+        },
+        ModSource::Bytes { data, .. } => walk_archive(&name, format, Cursor::new(data), sink),
+        ModSource::Files { files, .. } => {
+            let mut sorted: Vec<&(String, Vec<u8>)> = files.iter().collect();
+            sorted.sort_by(|a, b| a.0.cmp(&b.0));
+            for (path, data) in sorted {
+                sink.entry(path, &mut data.as_slice())?;
+            }
+            Ok(())
+        }
+    }
+}
+
+fn open(path: &Path) -> Result<std::fs::File> {
+    std::fs::File::open(path).map_err(|e| Error::Io {
+        path: path.to_path_buf(),
+        source: e,
+    })
+}
+
+fn walk_archive<R: Read + Seek>(
+    name: &str,
+    format: Format,
+    mut reader: R,
+    sink: &mut dyn EntrySink,
+) -> Result<()> {
+    match format {
+        Format::Zip => zip::walk(name, reader, sink),
+        Format::SevenZ => sevenz::walk(name, reader, sink),
+        Format::Bsa => bsa::walk(name, &mut reader, sink),
+        Format::Ba2 => ba2::walk(name, &mut reader, sink),
+        Format::Folder => Err(Error::corrupt(name, "a folder is not an archive")),
+    }
+}
 
 /// A receiver for the entries of a mod. Each reader of a format calls
 /// `entry` one time for each file, in the order of the archive.
@@ -79,6 +231,91 @@ pub(crate) mod tests {
         pub(crate) fn hash(&self, path: &str) -> Option<ContentHash> {
             self.get(path).map(ContentHash::of)
         }
+    }
+
+    fn manifest(name: &str) -> ModManifest {
+        ModManifest {
+            name: name.to_string(),
+            source: name.to_string(),
+            format: Format::Folder,
+            files: Vec::new(),
+            plugins: Vec::new(),
+            warnings: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn ingests_each_source_kind() {
+        let options = BuildOptions::default();
+        let zip = zip::tests::build(&[("Data/a.esp", b"x"), ("readme.txt", b"r")]);
+        let m = ingest(
+            &ModSource::Bytes {
+                name: "Cool Mod-1.2.zip".into(),
+                data: zip.clone(),
+            },
+            &options,
+        )
+        .unwrap();
+        assert_eq!(m.name, "Cool Mod-1.2");
+        assert_eq!(m.format, Format::Zip);
+        assert_eq!(m.files.len(), 1);
+
+        let seven = sevenz::tests::build(&[("a.dds", b"x")]);
+        let m = ingest(
+            &ModSource::Bytes {
+                name: "s.7z".into(),
+                data: seven,
+            },
+            &options,
+        )
+        .unwrap();
+        assert_eq!(m.format, Format::SevenZ);
+
+        let m = ingest(
+            &ModSource::Files {
+                name: "Loose".into(),
+                files: vec![
+                    ("b.dds".into(), b"b".to_vec()),
+                    ("a.dds".into(), b"a".to_vec()),
+                ],
+            },
+            &options,
+        )
+        .unwrap();
+        assert_eq!(m.format, Format::Folder);
+        assert_eq!(m.files[0].path, "a.dds");
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("mod.zip");
+        std::fs::write(&path, &zip).unwrap();
+        let m = ingest(&ModSource::Path(path), &options).unwrap();
+        assert_eq!(m.name, "mod");
+    }
+
+    #[test]
+    fn unknown_data_is_an_error() {
+        let err = ingest(
+            &ModSource::Bytes {
+                name: "x.rar".into(),
+                data: b"Rar!\x1a".to_vec(),
+            },
+            &BuildOptions::default(),
+        )
+        .unwrap_err();
+        assert!(matches!(err, Error::UnknownFormat(_)));
+    }
+
+    #[test]
+    fn read_files_reads_only_wanted_paths() {
+        let zip = zip::tests::build(&[("a.ini", b"1"), ("b.ini", b"2"), ("c.ini", b"3")]);
+        let source = ModSource::Bytes {
+            name: "m.zip".into(),
+            data: zip,
+        };
+        let wanted: BTreeSet<String> = ["a.ini".to_string(), "c.ini".into(), "z.ini".into()].into();
+        let got = read_files(&source, &BuildOptions::default(), &wanted).unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(got["c.ini"], b"3");
     }
 
     #[test]

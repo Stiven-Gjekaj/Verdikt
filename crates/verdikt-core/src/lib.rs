@@ -14,4 +14,6 @@ pub mod severity;
 
 pub use error::{Error, Result};
 pub use hash::ContentHash;
+pub use ingest::{ModSource, ingest, read_files};
+pub use manifest::{BuildOptions, FileEntry, Format, ModManifest};
 pub use severity::{Severity, SeverityRules};
