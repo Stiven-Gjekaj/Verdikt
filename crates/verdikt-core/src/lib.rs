@@ -6,6 +6,8 @@
 pub mod error;
 pub mod hash;
 pub mod ignore;
+pub mod ingest;
+pub mod manifest;
 pub mod path;
 pub mod plugin;
 pub mod severity;
