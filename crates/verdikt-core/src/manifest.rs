@@ -167,14 +167,8 @@ impl<'a> ManifestBuilder<'a> {
 
     fn expand(&mut self, archive_path: &str, bytes: Vec<u8>) {
         let mut child = ManifestBuilder {
-            options: self.options,
             container: Some(archive_path.to_string()),
-            entries: BTreeMap::new(),
-            seen_raw: HashMap::new(),
-            plugins: Vec::new(),
-            warnings: Vec::new(),
-            wanted: BTreeSet::new(),
-            captured: HashMap::new(),
+            ..ManifestBuilder::new(self.options)
         };
         let mut cursor = std::io::Cursor::new(bytes);
         let result = crate::ingest::walk_nested(archive_path, &mut cursor, &mut child);
