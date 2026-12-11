@@ -226,7 +226,6 @@ pub(crate) fn walk_nested<R: Read + std::io::Seek>(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::hash::ContentHash;
 
     /// A sink that keeps each raw path with the hash of its content.
     #[derive(Default)]
@@ -247,11 +246,6 @@ pub(crate) mod tests {
                 .iter()
                 .find(|(p, _)| p == path)
                 .map(|(_, d)| d.as_slice())
-        }
-
-        #[allow(dead_code)]
-        pub(crate) fn hash(&self, path: &str) -> Option<ContentHash> {
-            self.get(path).map(ContentHash::of)
         }
     }
 
