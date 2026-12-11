@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15181d"/>
+      <stop offset="1" stop-color="#0d0f12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
+  <g transform="translate(110 70)">
+    <rect width="160" height="160" rx="34" fill="#1d2128"/>
+    <path d="M36 46 L80 126 L124 46" fill="none" stroke="#f5b041" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="80" cy="46" r="12" fill="#ef5350"/>
+  </g>
+  <text x="320" y="150" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="700" fill="#e7e9ee">Verdikt</text>
+  <text x="324" y="205" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#9097a3">Know before you load.</text>
+  <g font-family="Menlo, monospace" font-size="18">
+    <rect x="860" y="88" width="104" height="30" rx="15" fill="none" stroke="#ef5350"/>
+    <text x="912" y="108" text-anchor="middle" fill="#ef5350">CRITICAL</text>
+    <rect x="860" y="132" width="104" height="30" rx="15" fill="none" stroke="#f5b041"/>
+    <text x="912" y="152" text-anchor="middle" fill="#f5b041">HIGH</text>
+    <rect x="860" y="176" width="104" height="30" rx="15" fill="none" stroke="#66bb6a"/>
+    <text x="912" y="196" text-anchor="middle" fill="#66bb6a">LOW</text>
+    <text x="980" y="108" fill="#9097a3">scripts/a.pex</text>
+    <text x="980" y="152" fill="#9097a3">water.ini</text>
+    <text x="980" y="196" fill="#9097a3">rock.dds</text>
+  </g>
+</svg>
