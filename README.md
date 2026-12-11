@@ -68,13 +68,30 @@ Download the package for your system from the
 There are packages for Linux, macOS, and Windows, on x64 and ARM. Unpack it
 and put `verdikt` (or `verdikt.exe`) in a folder on your `PATH`.
 
-### Build with Cargo
+### Homebrew (macOS and Linux)
+
+```bash
+brew trust stiven-gjekaj/tap
+brew install stiven-gjekaj/tap/verdikt
+```
+
+### Scoop (Windows)
+
+```bash
+scoop bucket add stiven-gjekaj https://github.com/Stiven-Gjekaj/scoop-bucket
+scoop install stiven-gjekaj/verdikt
+```
+
+### Cargo
 
 You need Rust 1.88 or later.
 
 ```bash
-cargo install --git https://github.com/Stiven-Gjekaj/Verdikt verdikt
+cargo install verdikt
 ```
+
+The engine is a library on crates.io too:
+[`verdikt-core`](https://crates.io/crates/verdikt-core).
 
 ### Use the web page
 
