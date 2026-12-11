@@ -6,6 +6,8 @@
 pub mod error;
 pub mod hash;
 pub mod path;
+pub mod severity;
 
 pub use error::{Error, Result};
 pub use hash::ContentHash;
+pub use severity::{Severity, SeverityRules};
