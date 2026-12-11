@@ -12,6 +12,12 @@ repository.workspace = true
 homepage.workspace = true
 rust-version.workspace = true
 
+[features]
+default = ["bethesda"]
+# The profile for Bethesda games. It strips the `data` folder, makes loose
+# files win over archives, and reads plugin masters.
+bethesda = []
+
 [dependencies]
 flate2 = "1.1.11"
 globset = "0.4.22"

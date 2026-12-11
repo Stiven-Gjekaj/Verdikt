@@ -13,6 +13,7 @@ pub mod manifest;
 pub mod patch;
 pub mod path;
 pub mod plugin;
+pub mod profile;
 pub mod registry;
 pub mod report;
 pub mod severity;
