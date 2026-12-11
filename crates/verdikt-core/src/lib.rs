@@ -2,3 +2,9 @@
 //!
 //! The engine reads game mods, compares their files, and finds the files that
 //! two or more mods change. It does not change the mods.
+
+pub mod error;
+pub mod hash;
+
+pub use error::{Error, Result};
+pub use hash::ContentHash;
