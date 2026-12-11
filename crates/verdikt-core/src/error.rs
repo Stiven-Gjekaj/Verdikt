@@ -21,6 +21,10 @@ pub enum Error {
     #[error("{0} is not a zip, 7z, BSA, or BA2 archive, and it is not a folder")]
     UnknownFormat(String),
 
+    /// Fewer than two mods could be read, so there is nothing to compare.
+    #[error("need at least two mods to compare, but only {0} could be read")]
+    NotEnoughMods(usize),
+
     /// A game profile or a registry file is not correct.
     #[error("{name}: {reason}")]
     Config { name: String, reason: String },
