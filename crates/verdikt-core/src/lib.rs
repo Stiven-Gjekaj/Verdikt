@@ -7,6 +7,7 @@ pub mod error;
 pub mod hash;
 pub mod ignore;
 pub mod path;
+pub mod plugin;
 pub mod severity;
 
 pub use error::{Error, Result};
