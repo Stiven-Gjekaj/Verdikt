@@ -4,6 +4,9 @@ use crate::error::Result;
 use crate::manifest::Format;
 use std::io::Read;
 
+pub(crate) mod bsa;
+mod bytes;
+
 /// A receiver for the entries of a mod. Each reader of a format calls
 /// `entry` one time for each file, in the order of the archive.
 pub(crate) trait EntrySink {

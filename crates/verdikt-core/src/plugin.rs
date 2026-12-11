@@ -153,7 +153,11 @@ pub(crate) mod tests {
         assert!(parse_header("x.esp", &[0u8; 64]).is_err());
         let mut tes3 = vec![0u8; 64];
         tes3[..4].copy_from_slice(b"TES3");
-        assert!(parse_header("x.esp", &tes3).unwrap_err().contains("Morrowind"));
+        assert!(
+            parse_header("x.esp", &tes3)
+                .unwrap_err()
+                .contains("Morrowind")
+        );
     }
 
     #[test]

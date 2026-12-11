@@ -13,7 +13,9 @@ homepage.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+flate2 = "1.1.11"
 globset = "0.4.22"
+lz4_flex = "0.14.2"
 serde = { version = "1.0.230", features = ["derive"] }
 sha2 = "0.11.3"
 thiserror = "2.0.21"
