@@ -1,0 +1,175 @@
+name: release
+
+# Builds the verdikt binary for each platform and attaches the packages,
+# with one checksum file, to a draft GitHub release. A person reads the draft
+# and publishes it.
+#
+# The version comes from the tag. The crates in the repository keep their
+# version, because a commit never changes the version.
+#
+# workflow_dispatch lets you prove the whole build without a tag. On a manual
+# run with no tag, everything runs except the step that publishes, and the
+# packages stay as workflow artifacts.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release, or empty to build without publishing
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: verify the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Check that the tag is a version
+        if: inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag }}"
+          [ -n "$tag" ] || tag="${GITHUB_REF#refs/tags/}"
+          if ! echo "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "tag $tag is not a version such as v1.0.0 or v1.1.0-beta.1" >&2
+            exit 1
+          fi
+          echo "tag $tag is a version"
+
+  build:
+    name: build for ${{ matrix.target }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, name: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, name: linux-arm64 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: macos-arm64 }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: macos-x64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x64 }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc, name: windows-arm64 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      # A commit never changes the version. The tag gives it, and this step
+      # writes it into the crates of this build only.
+      - name: Take the version from the tag
+        if: inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag }}"
+          [ -n "$tag" ] || tag="${GITHUB_REF#refs/tags/}"
+          version="${tag#v}"
+          # Perl works the same on each runner. The sed of macOS does not.
+          # The first expression changes only the first version line, which is
+          # the version of the workspace.
+          perl -0pi -e "s/^version = \"[^\"]*\"/version = \"$version\"/m" Cargo.toml
+          perl -pi -e "s/^verdikt-core = \{ version = \"[^\"]*\"/verdikt-core = { version = \"$version\"/" crates/*/Cargo.toml
+          grep -m1 '^version' Cargo.toml
+          grep -h '^verdikt-core' crates/*/Cargo.toml
+
+      - name: Test before shipping
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --workspace --release
+
+      - name: Build
+        run: cargo build --release -p verdikt --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          pkg="verdikt-${{ matrix.name }}"
+          mkdir -p "$pkg" archives
+          cp README.md LICENSE CHANGELOG.md "$pkg/"
+          if [[ "$TARGET" == *windows* ]]; then
+            cp "target/$TARGET/release/verdikt.exe" "$pkg/"
+            7z a "archives/$pkg.zip" "./$pkg"
+          else
+            cp "target/$TARGET/release/verdikt" "$pkg/"
+            tar -czf "archives/$pkg.tar.gz" "$pkg"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verdikt-${{ matrix.name }}
+          path: archives/*
+
+  publish:
+    name: publish the release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: downloaded
+
+      - name: Gather the packages and checksum them
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          find downloaded -type f \( -name '*.zip' -o -name '*.tar.gz' \) -exec cp {} release/ \;
+          cd release
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Take the notes for this version out of the changelog
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag }}"
+          [ -n "$tag" ] || tag="${GITHUB_REF#refs/tags/}"
+          version="${tag#v}"
+          # Print the section for this version, stop at the next heading.
+          awk -v v="$version" '
+            $0 ~ "^## " v "([^0-9]|$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "No changelog section for $version" > notes.md
+          fi
+          cat notes.md
+
+      - name: Publish
+        if: inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          body_path: notes.md
+          files: release/*
+          fail_on_unmatched_files: true
+          draft: true
+          # A tag with a suffix after the patch number is a pre-release.
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
