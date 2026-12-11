@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod hash;
+pub mod ignore;
 pub mod path;
 pub mod severity;
 

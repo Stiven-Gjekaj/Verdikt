@@ -13,6 +13,7 @@ homepage.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+globset = "0.4.22"
 serde = { version = "1.0.230", features = ["derive"] }
 sha2 = "0.11.3"
 thiserror = "2.0.21"
