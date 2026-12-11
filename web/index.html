@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdikt: find mod conflicts before you load</title>
+  <meta name="description" content="Drop your game mods and see which files they overwrite. Verdikt runs in your browser. Your files do not leave your computer.">
+  <meta property="og:title" content="Verdikt">
+  <meta property="og:description" content="Find file conflicts between game mods before you load them.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="32" height="32">
+      <span class="name">Verdikt</span>
+      <span class="tagline">Know before you load.</span>
+    </div>
+    <nav>
+      <a href="https://github.com/Stiven-Gjekaj/Verdikt#install">Get the CLI</a>
+      <a href="https://github.com/Stiven-Gjekaj/Verdikt">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Find the files your mods overwrite.</h1>
+      <p>Drop mod archives or folders. Verdikt compares every file, scores each conflict, and shows which mod wins. It runs in your browser with WebAssembly. <strong>Your files do not leave your computer.</strong></p>
+    </section>
+
+    <section class="setup">
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add mods: drop files here or press Enter to choose files">
+        <div class="drop-inner">
+          <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 3l5 5h-3v6h-4V8H7l5-5zm-8 14h16v4H4v-4z"/></svg>
+          <p class="drop-title">Drop mods here</p>
+          <p class="drop-hint">zip, 7z, BSA, BA2, or a folder</p>
+          <div class="drop-buttons">
+            <button type="button" id="pick-files" class="ghost">Choose archives</button>
+            <button type="button" id="pick-folder" class="ghost">Choose a folder</button>
+            <button type="button" id="demo" class="ghost">Try the demo</button>
+          </div>
+        </div>
+        <input id="file-input" type="file" multiple hidden accept=".zip,.7z,.bsa,.ba2,.pak">
+        <input id="folder-input" type="file" webkitdirectory hidden>
+      </div>
+
+      <div class="panel load-order">
+        <div class="panel-head">
+          <h2>Load order</h2>
+          <span class="muted">A mod lower in the list wins. Drag to reorder.</span>
+        </div>
+        <ol id="mods" class="mods"></ol>
+        <p id="mods-empty" class="muted empty">No mods yet. Add two or more.</p>
+        <div class="options">
+          <label>Game
+            <select id="game"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="deep" checked> Show text differences</label>
+          <label class="check"><input type="checkbox" id="order" checked> Suggest a load order</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="clear" class="ghost">Clear</button>
+          <button type="button" id="analyze" class="primary" disabled>Analyze</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="results" class="results" hidden>
+      <div id="cards" class="cards"></div>
+
+      <div id="registry" class="panel registry" hidden>
+        <div class="panel-head"><h2>Known problems</h2><span class="muted">From the community registry</span></div>
+        <div id="registry-list"></div>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head"><h2>Conflict graph</h2><span class="muted">Line width: files. Color: highest severity.</span></div>
+          <svg id="graph" class="graph" role="img" aria-label="Conflict graph"></svg>
+        </div>
+        <div class="panel side">
+          <div id="suggested" hidden>
+            <div class="panel-head"><h2>Suggested load order</h2></div>
+            <ol id="suggested-list" class="plain-list"></ol>
+          </div>
+          <div id="merged" hidden>
+            <div class="panel-head"><h2>Merged INI files</h2></div>
+            <ul id="merged-list" class="plain-list"></ul>
+          </div>
+          <div id="warnings" hidden>
+            <div class="panel-head"><h2>Warnings</h2></div>
+            <ul id="warnings-list" class="plain-list warn"></ul>
+          </div>
+          <div class="panel-head"><h2>Export</h2></div>
+          <button type="button" id="download-json" class="ghost">Download the JSON report</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Conflicts</h2>
+          <div class="filters">
+            <div class="chips" id="chips" role="group" aria-label="Minimum severity"></div>
+            <input id="search" type="search" placeholder="Search paths and mods" aria-label="Search">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="conflicts">
+            <thead><tr><th>Severity</th><th>Path</th><th>Load order</th><th>Winner</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="rows-empty" class="muted empty" hidden>No conflict matches the filters.</p>
+      </div>
+
+      <div id="detail" class="panel detail" hidden></div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <span>Verdikt <span id="version"></span>. Free software under the GPL-3.0-or-later.</span>
+    <a href="https://github.com/Stiven-Gjekaj/Verdikt/tree/main/registry">Add a known problem to the registry</a>
+  </footer>
+</body>
+</html>
