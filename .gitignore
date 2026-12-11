@@ -1,0 +1,6 @@
+/target
+/web/pkg/
+/web/dist/
+node_modules/
+.DS_Store
+/verdikt-patches/
