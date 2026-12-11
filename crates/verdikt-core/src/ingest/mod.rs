@@ -29,6 +29,26 @@ pub fn detect(magic: &[u8]) -> Option<Format> {
     }
 }
 
+/// Read a BSA or BA2 archive that is inside a mod.
+pub(crate) fn walk_nested<R: Read + std::io::Seek>(
+    name: &str,
+    reader: &mut R,
+    sink: &mut dyn EntrySink,
+) -> Result<()> {
+    let mut magic = [0u8; 4];
+    let n = reader
+        .read(&mut magic)
+        .map_err(|e| crate::Error::corrupt(name, e))?;
+    match detect(&magic[..n]) {
+        Some(Format::Bsa) => bsa::walk(name, reader, sink),
+        Some(Format::Ba2) => ba2::walk(name, reader, sink),
+        _ => Err(crate::Error::corrupt(
+            name,
+            "the file is not a BSA or BA2 archive",
+        )),
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
