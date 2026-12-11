@@ -15,6 +15,8 @@ pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
         extra_ignore: args.input.ignore.clone(),
         default_ignores: !args.input.no_default_ignores,
         min_severity: args.severity.into(),
+        deep: args.deep,
+        suggest_order: args.suggest_order,
         ..RunOptions::default()
     };
     let output = run(&sources, &options)?;

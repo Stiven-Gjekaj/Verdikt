@@ -56,6 +56,15 @@ pub struct CheckArgs {
     #[arg(long, short = 's', value_enum, default_value_t = SeverityArg::Low)]
     pub severity: SeverityArg,
 
+    /// Show the difference between the copies of text files. INI and JSON
+    /// files get a key by key difference.
+    #[arg(long, short = 'd')]
+    pub deep: bool,
+
+    /// Suggest a load order from plugin masters and file overlap.
+    #[arg(long)]
+    pub suggest_order: bool,
+
     /// The form of the report.
     #[arg(long, short = 'f', value_enum, default_value_t = FormatArg::Text)]
     pub format: FormatArg,

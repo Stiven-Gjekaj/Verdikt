@@ -104,3 +104,22 @@ fn other_formats_render() {
     assert!(run("dot").contains("\"a\" -- \"b\" [label=\"1 file, high\""));
     assert!(run("mermaid").contains("m0 ---|\"1 file, high\"| m1"));
 }
+
+#[test]
+fn deep_shows_key_changes_and_order_is_suggested() {
+    let dir = tempfile::tempdir().unwrap();
+    let big = dir.path().join("big.zip");
+    let small = dir.path().join("small.zip");
+    zip(&big, &[("x.ini", b"[S]\nk=big\n"), ("y.dds", b"1")]);
+    zip(&small, &[("x.ini", b"[S]\nk=small\n")]);
+    verdikt()
+        .args(["check", "--color", "never", "--deep", "--suggest-order"])
+        .arg(&big)
+        .arg(&small)
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("[S] k: big=big  small=small"))
+        .stdout(predicate::str::contains(
+            "Suggested load order\n   1. small\n   2. big",
+        ));
+}
