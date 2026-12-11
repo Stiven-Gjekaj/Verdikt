@@ -160,6 +160,28 @@ fn walk_archive<R: Read + Seek>(
     }
 }
 
+/// Make each mod name unique. The second mod with a name gets ` (2)`, the
+/// third gets ` (3)`, and so on. A number is never one that another mod
+/// already has as its own name.
+pub fn make_names_unique(mods: &mut [ModManifest]) {
+    let mut taken: BTreeSet<String> = BTreeSet::new();
+    let originals: BTreeSet<String> = mods.iter().map(|m| m.name.clone()).collect();
+    for m in mods.iter_mut() {
+        if taken.insert(m.name.clone()) {
+            continue;
+        }
+        let mut n = 2;
+        loop {
+            let candidate = format!("{} ({n})", m.name);
+            if !originals.contains(&candidate) && taken.insert(candidate.clone()) {
+                m.name = candidate;
+                break;
+            }
+            n += 1;
+        }
+    }
+}
+
 /// A receiver for the entries of a mod. Each reader of a format calls
 /// `entry` one time for each file, in the order of the archive.
 pub(crate) trait EntrySink {
@@ -242,6 +264,19 @@ pub(crate) mod tests {
             plugins: Vec::new(),
             warnings: Vec::new(),
         }
+    }
+
+    #[test]
+    fn unique_names_never_take_a_real_name() {
+        let mut mods = vec![
+            manifest("a"),
+            manifest("a"),
+            manifest("a (2)"),
+            manifest("a"),
+        ];
+        make_names_unique(&mut mods);
+        let names: Vec<&str> = mods.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["a", "a (3)", "a (2)", "a (4)"]);
     }
 
     #[test]
