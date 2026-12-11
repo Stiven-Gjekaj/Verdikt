@@ -123,3 +123,24 @@ fn deep_shows_key_changes_and_order_is_suggested() {
             "Suggested load order\n   1. small\n   2. big",
         ));
 }
+
+#[test]
+fn patch_writes_merged_ini_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("a.zip");
+    let b = dir.path().join("b.zip");
+    zip(&a, &[("SKSE/Plugins/x.ini", b"[S]\nfromA=1\n")]);
+    zip(&b, &[("skse/plugins/X.ini", b"[S]\nfromB=2\n")]);
+    let out_dir = dir.path().join("verdikt-patches");
+    verdikt()
+        .args(["check", "--color", "never", "--patch"])
+        .arg(&out_dir)
+        .arg(&a)
+        .arg(&b)
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("Merged INI files"));
+    let merged = std::fs::read_to_string(out_dir.join("skse/plugins/x.ini")).unwrap();
+    assert!(merged.contains("fromA=1"));
+    assert!(merged.contains("fromB=2"));
+}

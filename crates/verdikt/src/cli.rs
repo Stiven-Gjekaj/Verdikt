@@ -65,6 +65,12 @@ pub struct CheckArgs {
     #[arg(long)]
     pub suggest_order: bool,
 
+    /// Merge the copies of each INI file in conflict and write the merged
+    /// files to this folder, for example `verdikt-patches`. Install the
+    /// folder as a mod that loads last.
+    #[arg(long, value_name = "DIR")]
+    pub patch: Option<PathBuf>,
+
     /// The form of the report.
     #[arg(long, short = 'f', value_enum, default_value_t = FormatArg::Text)]
     pub format: FormatArg,
