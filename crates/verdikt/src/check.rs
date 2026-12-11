@@ -1,6 +1,6 @@
 //! The `check` command.
 
-use crate::cli::CheckArgs;
+use crate::cli::{CheckArgs, FormatArg};
 use crate::color::Paint;
 use crate::input;
 use std::io::Write;
@@ -20,7 +20,12 @@ pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
     let output = run(&sources, &options)?;
     let report = output.report;
 
-    let text = crate::render::text::render(&report, Paint::new(args.color), &profile.name);
+    let text = match args.format {
+        FormatArg::Text => {
+            crate::render::text::render(&report, Paint::new(args.color), &profile.name)
+        }
+        FormatArg::Json => crate::render::json::render(&report),
+    };
     let mut stdout = std::io::stdout().lock();
     stdout.write_all(text.as_bytes())?;
     stdout.flush()?;

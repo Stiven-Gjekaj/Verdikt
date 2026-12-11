@@ -268,7 +268,7 @@ fn thousands(n: u64) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use verdikt_core::{ModSource, RunOptions, run};
 

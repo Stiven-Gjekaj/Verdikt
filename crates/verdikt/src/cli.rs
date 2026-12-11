@@ -56,6 +56,10 @@ pub struct CheckArgs {
     #[arg(long, short = 's', value_enum, default_value_t = SeverityArg::Low)]
     pub severity: SeverityArg,
 
+    /// The form of the report.
+    #[arg(long, short = 'f', value_enum, default_value_t = FormatArg::Text)]
+    pub format: FormatArg,
+
     /// When to use color in the text report.
     #[arg(long, value_enum, default_value_t = ColorArg::Auto)]
     pub color: ColorArg,
@@ -79,6 +83,15 @@ impl From<SeverityArg> for Severity {
             SeverityArg::Critical => Severity::Critical,
         }
     }
+}
+
+/// The form of the report.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum FormatArg {
+    /// A report for people.
+    Text,
+    /// The full report as JSON, for other programs.
+    Json,
 }
 
 /// When to use color.

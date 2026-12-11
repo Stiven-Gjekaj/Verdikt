@@ -81,3 +81,24 @@ fn severity_filter_hides_low_conflicts() {
         .assert()
         .code(0);
 }
+
+#[test]
+fn other_formats_render() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("a.zip");
+    let b = dir.path().join("b.zip");
+    zip(&a, &[("x.ini", b"1")]);
+    zip(&b, &[("x.ini", b"2")]);
+    let run = |format: &str| {
+        let out = verdikt()
+            .args(["check", "--format", format])
+            .arg(&a)
+            .arg(&b)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(1));
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let json: serde_json::Value = serde_json::from_str(&run("json")).unwrap();
+    assert_eq!(json["conflicts"][0]["path"], "x.ini");
+}
