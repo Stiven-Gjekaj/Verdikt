@@ -83,7 +83,16 @@ pub struct RegistryMatch {
     pub mods: Vec<String>,
 }
 
+/// The registry file that this version of Verdikt holds. CI builds it
+/// from `registry/entries/`.
+const BUILTIN: &str = include_str!("../data/registry.json");
+
 impl Registry {
+    /// The registry from the time of the build.
+    pub fn builtin() -> Self {
+        Registry::from_json(BUILTIN).expect("the built-in registry is valid")
+    }
+
     /// Read the built registry file (JSON).
     pub fn from_json(text: &str) -> Result<Self> {
         let registry: Registry = serde_json::from_str(text).map_err(|e| Error::Config {
@@ -374,6 +383,15 @@ sha256 = "{hash_b}"
                 .to_string()
                 .contains("two times")
         );
+    }
+
+    #[test]
+    fn builtin_registry_is_valid() {
+        let registry = Registry::builtin();
+        assert_eq!(registry.schema, REGISTRY_SCHEMA);
+        for entry in &registry.entries {
+            assert!(entry.problems(None).is_empty(), "{}", entry.id);
+        }
     }
 
     #[test]
