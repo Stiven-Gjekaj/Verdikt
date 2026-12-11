@@ -4,6 +4,7 @@ use crate::error::Result;
 use crate::manifest::Format;
 use std::io::Read;
 
+pub(crate) mod ba2;
 pub(crate) mod bsa;
 mod bytes;
 
