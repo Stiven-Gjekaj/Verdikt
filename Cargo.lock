@@ -2282,6 +2282,12 @@ dependencies = [
 [[package]]
 name = "verdikt-web"
 version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "verdikt-core",
+ "wasm-bindgen",
+]
 
 [[package]]
 name = "version_check"
