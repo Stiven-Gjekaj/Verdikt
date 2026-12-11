@@ -171,3 +171,9 @@ table.keys { border-collapse: collapse; font-size: 13px; width: 100%; }
 .bottom { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 18px clamp(16px, 4vw, 40px); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media (max-width: 600px) {
+  .brand .tagline { display: none; }
+  .top nav { gap: 14px; }
+  #search { min-width: 0; width: 100%; }
+}
