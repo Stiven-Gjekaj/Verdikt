@@ -92,6 +92,10 @@ pub enum FormatArg {
     Text,
     /// The full report as JSON, for other programs.
     Json,
+    /// The conflict graph for Graphviz.
+    Dot,
+    /// The conflict graph for Mermaid.
+    Mermaid,
 }
 
 /// When to use color.

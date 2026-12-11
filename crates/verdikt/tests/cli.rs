@@ -101,4 +101,6 @@ fn other_formats_render() {
     };
     let json: serde_json::Value = serde_json::from_str(&run("json")).unwrap();
     assert_eq!(json["conflicts"][0]["path"], "x.ini");
+    assert!(run("dot").contains("\"a\" -- \"b\" [label=\"1 file, high\""));
+    assert!(run("mermaid").contains("m0 ---|\"1 file, high\"| m1"));
 }

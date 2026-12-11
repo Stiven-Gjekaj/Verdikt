@@ -25,6 +25,8 @@ pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
             crate::render::text::render(&report, Paint::new(args.color), &profile.name)
         }
         FormatArg::Json => crate::render::json::render(&report),
+        FormatArg::Dot => crate::render::dot::render(&report),
+        FormatArg::Mermaid => crate::render::mermaid::render(&report),
     };
     let mut stdout = std::io::stdout().lock();
     stdout.write_all(text.as_bytes())?;
