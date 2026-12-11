@@ -10,6 +10,7 @@ pub mod ignore;
 pub mod ingest;
 pub mod ini;
 pub mod manifest;
+pub mod patch;
 pub mod path;
 pub mod plugin;
 pub mod severity;
