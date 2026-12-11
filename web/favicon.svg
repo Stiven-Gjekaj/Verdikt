@@ -1,5 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#15181d"/>
-  <path d="M14 18 L32 50 L50 18" fill="none" stroke="#f5b041" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="18" r="5" fill="#e74c3c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Verdikt">
+  <title>Verdikt</title>
+  <!-- scripts/make-banner.py writes this file from the logo. Change the script. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#191d24"/>
+      <stop offset="1" stop-color="#0f1115"/>
+    </linearGradient>
+    <linearGradient id="arm" gradientUnits="userSpaceOnUse" x1="56" y1="55" x2="200" y2="199">
+      <stop offset="0" stop-color="#ffe2a3"/>
+      <stop offset="0.5" stop-color="#f5b041"/>
+      <stop offset="1" stop-color="#e8862a"/>
+    </linearGradient>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="128" cy="67" r="52">
+      <stop offset="0" stop-color="#ef5350" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ef5350" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g>
+    <rect x="1.5" y="1.5" width="253" height="253" rx="56" fill="url(#tile)" stroke="#2b313b" stroke-width="3"/>
+    <circle cx="128" cy="67" r="52" fill="url(#halo)"/>
+    <path d="M58 67 L128 189 L198 67" fill="none" stroke="url(#arm)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="128" cy="67" r="20" fill="#ef5350"/>
+  </g>
 </svg>
