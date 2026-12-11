@@ -1,16 +1,50 @@
-<p align="center">
-  <img src="docs/images/banner.svg" alt="Verdikt: know before you load" width="100%">
-</p>
+<div align="center">
+
+![Verdikt](assets/banner.svg)
+
+### Know before you load
+
+_Find the files that your game mods overwrite, before you start the game._
+
+![Rust](https://img.shields.io/badge/rust-66bb6a?style=for-the-badge&logo=rust&logoColor=0f1115)
+![WebAssembly](https://img.shields.io/badge/webassembly-4fc3f7?style=for-the-badge&logo=webassembly&logoColor=0f1115)
+![Windows](https://img.shields.io/badge/windows-81a4f0?style=for-the-badge&logo=windows&logoColor=0f1115)
+![macOS](https://img.shields.io/badge/macos-f5b041?style=for-the-badge&logo=apple&logoColor=0f1115)
+![Linux](https://img.shields.io/badge/linux-f28a3d?style=for-the-badge&logo=linux&logoColor=0f1115)
+[![GPL-3.0 licence](https://img.shields.io/badge/gpl--3.0_licence-ef5350?style=for-the-badge&logoColor=0f1115)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Stiven-Gjekaj/Verdikt?style=for-the-badge&label=release&labelColor=fde2e1&color=fde2e1)](https://github.com/Stiven-Gjekaj/Verdikt/releases/latest)
+[![crates.io](https://img.shields.io/crates/v/verdikt?style=for-the-badge&label=crates.io&labelColor=fef3c7&color=fef3c7)](https://crates.io/crates/verdikt)
+[![CI](https://img.shields.io/github/actions/workflow/status/Stiven-Gjekaj/Verdikt/ci.yml?branch=main&style=for-the-badge&label=ci&labelColor=e8f5e9&color=e8f5e9)](https://github.com/Stiven-Gjekaj/Verdikt/actions/workflows/ci.yml)
 
 <p align="center">
-  <a href="https://github.com/Stiven-Gjekaj/Verdikt/actions/workflows/ci.yml"><img src="https://github.com/Stiven-Gjekaj/Verdikt/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/Stiven-Gjekaj/Verdikt/releases/latest"><img src="https://img.shields.io/github/v/release/Stiven-Gjekaj/Verdikt" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
-  <a href="https://stiven-gjekaj.github.io/Verdikt/"><img src="https://img.shields.io/badge/try%20it-in%20your%20browser-f5b041" alt="Try it in your browser"></a>
+  <a href="#overview"><b>Overview</b></a> |
+  <a href="#what-it-does"><b>Features</b></a> |
+  <a href="#install"><b>Install</b></a> |
+  <a href="#use"><b>Use</b></a> |
+  <a href="#how-it-decides"><b>How it decides</b></a> |
+  <a href="#the-registry-of-known-problems"><b>Registry</b></a> |
+  <a href="https://stiven-gjekaj.github.io/Verdikt/"><b>Try it in the browser</b></a>
 </p>
 
-Verdikt finds the files that your game mods overwrite, before you start the
-game. It reads mod archives and folders, compares every file, gives each
+</div>
+
+---
+
+> [!NOTE]
+> **Version 1.0.0 is out.** Install it with Homebrew, Scoop, or Cargo, or
+> download it from the
+> [release page](https://github.com/Stiven-Gjekaj/Verdikt/releases/latest).
+> CI runs each test on Windows, on macOS, and on Linux, on each change.
+> The readers of BSA and BA2 archives pass their tests against archives that
+> the tests build from the published formats. They wait for a test on real
+> game archives. The registry of known problems is empty until people add
+> problems that they found in real use.
+
+---
+
+## Overview
+
+**Verdikt** reads mod archives and folders, compares every file, gives each
 conflict a severity, and tells you which mod wins.
 
 Verdikt needs no database of mods and no rules for one game. It reads the
@@ -21,17 +55,6 @@ archives from mods.
 **[Try it in your browser](https://stiven-gjekaj.github.io/Verdikt/).** The
 page runs the same engine with WebAssembly. Your files do not leave your
 computer.
-
-## Contents
-
-- [What it does](#what-it-does)
-- [Install](#install)
-- [Use](#use)
-- [How it decides](#how-it-decides)
-- [The registry of known problems](#the-registry-of-known-problems)
-- [Build from source](#build-from-source)
-- [Project layout](#project-layout)
-- [License](#license)
 
 ## What it does
 
@@ -80,6 +103,15 @@ brew install stiven-gjekaj/tap/verdikt
 ```bash
 scoop bucket add stiven-gjekaj https://github.com/Stiven-Gjekaj/scoop-bucket
 scoop install stiven-gjekaj/verdikt
+```
+
+### winget (Windows)
+
+When Microsoft accepts the manifest in
+[winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/503860):
+
+```bash
+winget install Stiven-Gjekaj.Verdikt
 ```
 
 ### Cargo
