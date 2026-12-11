@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod hash;
+pub mod path;
 
 pub use error::{Error, Result};
 pub use hash::ContentHash;
