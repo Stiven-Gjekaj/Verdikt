@@ -269,6 +269,8 @@ Then serve the `web` folder with any static file server.
 | `web` | The web page. |
 | `registry` | The entries of the registry of known problems. |
 | `examples/demo-mods` | Four small mods to try Verdikt on. |
+| `scripts` | The scripts that draw the logo and the banner, and that write the Homebrew, Scoop, and winget manifests of a release. |
+| `assets` | The logo and the banner. `scripts/make-banner.py` writes them. |
 | `docs` | The documentation. |
 
 The [design document](docs/superpowers/specs/2026-12-11-verdikt-reboot-design.md)
