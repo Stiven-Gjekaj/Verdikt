@@ -4,6 +4,7 @@ mod check;
 mod cli;
 mod color;
 mod input;
+mod registry;
 mod render;
 
 use clap::Parser;
@@ -13,6 +14,7 @@ fn main() -> ExitCode {
     let cli = cli::Cli::parse();
     let result = match cli.command {
         cli::Command::Check(args) => check::check(args),
+        cli::Command::Registry(command) => registry::run(command),
     };
     match result {
         Ok(code) => ExitCode::from(code as u8),

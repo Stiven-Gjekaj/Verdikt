@@ -20,6 +20,50 @@ pub enum Command {
     /// a conflict. One folder argument is a folder of mods. Its mods load in
     /// name order.
     Check(CheckArgs),
+
+    /// Work with the registry of known conflicts.
+    #[command(subcommand)]
+    Registry(RegistryCommand),
+}
+
+#[derive(Debug, Subcommand)]
+pub enum RegistryCommand {
+    /// Show the registry that `check` uses.
+    Show,
+
+    /// Download the newest registry from GitHub.
+    Update {
+        /// The address of the registry file.
+        #[arg(long, default_value = crate::registry::DEFAULT_URL)]
+        url: String,
+    },
+
+    /// Print a registry pattern that identifies a mod. Use it to write a
+    /// new entry.
+    Fingerprint {
+        /// The mod archive or folder.
+        path: PathBuf,
+
+        /// The number of files in the pattern.
+        #[arg(long, default_value_t = 2)]
+        files: usize,
+    },
+
+    /// Build the registry file from the entry files. This is for the
+    /// people who keep the repository.
+    Build {
+        /// The folder with the entry files.
+        #[arg(long, default_value = "registry/entries")]
+        entries: PathBuf,
+
+        /// The registry file to write.
+        #[arg(long, default_value = "crates/verdikt-core/data/registry.json")]
+        output: PathBuf,
+
+        /// Do not write. Fail if the file is not up to date.
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 /// The arguments that select and read the mods.
@@ -70,6 +114,10 @@ pub struct CheckArgs {
     /// folder as a mod that loads last.
     #[arg(long, value_name = "DIR")]
     pub patch: Option<PathBuf>,
+
+    /// Do not check the registry of known conflicts.
+    #[arg(long)]
+    pub no_registry: bool,
 
     /// The form of the report.
     #[arg(long, short = 'f', value_enum, default_value_t = FormatArg::Text)]

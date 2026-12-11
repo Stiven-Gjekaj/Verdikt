@@ -38,7 +38,7 @@ pub fn check(args: CheckArgs) -> Result<i32, Box<dyn std::error::Error>> {
         deep: args.deep,
         suggest_order: args.suggest_order,
         merge_ini: args.patch.is_some(),
-        ..RunOptions::default()
+        registry: (!args.no_registry).then(|| crate::registry::load().0),
     };
     let output = run(&sources, &options)?;
     let mut report = output.report;

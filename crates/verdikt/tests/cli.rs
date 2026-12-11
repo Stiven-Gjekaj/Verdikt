@@ -144,3 +144,74 @@ fn patch_writes_merged_ini_files() {
     assert!(merged.contains("fromA=1"));
     assert!(merged.contains("fromB=2"));
 }
+
+#[test]
+fn registry_build_fingerprint_and_match() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("a.zip");
+    let b = dir.path().join("b.zip");
+    zip(&a, &[("a.esp", b"plugin a"), ("t.dds", b"x")]);
+    zip(&b, &[("b.esp", b"plugin b")]);
+
+    let out = verdikt()
+        .args(["registry", "fingerprint", "--files", "1"])
+        .arg(&a)
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let pattern = String::from_utf8(out.stdout).unwrap();
+    assert!(pattern.contains("path = \"a.esp\""));
+
+    let entries = dir.path().join("entries");
+    std::fs::create_dir(&entries).unwrap();
+    let entry = format!(
+        "id = \"a-known\"\ntitle = \"A has a known problem\"\ngame = \"test\"\n\
+         severity = \"high\"\nnote = \"It breaks.\"\n\n{pattern}"
+    );
+    std::fs::write(entries.join("a-known.toml"), entry).unwrap();
+    let built = dir.path().join("registry.json");
+    verdikt()
+        .args(["registry", "build", "--entries"])
+        .arg(&entries)
+        .arg("--output")
+        .arg(&built)
+        .assert()
+        .success();
+    verdikt()
+        .args(["registry", "build", "--check", "--entries"])
+        .arg(&entries)
+        .arg("--output")
+        .arg(&built)
+        .assert()
+        .success();
+
+    // A downloaded copy in the cache folder replaces the built-in copy.
+    let cache = dir.path().join("cache");
+    std::fs::create_dir(&cache).unwrap();
+    std::fs::copy(&built, cache.join("registry.json")).unwrap();
+    verdikt()
+        .env("VERDIKT_CACHE_DIR", &cache)
+        .args(["check", "--color", "never"])
+        .arg(&a)
+        .arg(&b)
+        .assert()
+        .code(0)
+        .stdout(predicate::str::contains("A has a known problem"));
+    verdikt()
+        .env("VERDIKT_CACHE_DIR", &cache)
+        .args(["check", "--no-registry"])
+        .arg(&a)
+        .arg(&b)
+        .assert()
+        .stdout(predicate::str::contains("known problem").not());
+}
+
+#[test]
+fn the_repository_registry_is_up_to_date() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    verdikt()
+        .current_dir(&root)
+        .args(["registry", "build", "--check"])
+        .assert()
+        .success();
+}
